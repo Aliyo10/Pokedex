@@ -1,7 +1,3 @@
-// Données : chargement (I/O) et transformation (fonctions pures).
-// Chaque fonction a une seule responsabilité (SRP) et reçoit ses données
-// en paramètres (DIP) : elle ne dépend d'aucune variable globale.
-
 export const DATA_URL = 'https://mickaellambert-training.github.io/pokedex-data/';
 
 // Configuration : ajouter une statistique = ajouter une ligne (OCP).
