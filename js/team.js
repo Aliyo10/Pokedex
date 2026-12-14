@@ -37,7 +37,6 @@ const teamToggle = document.querySelector('#team-toggle');
 const detailMessage = document.querySelector('#detail-message');
 const teamCount = document.querySelector('#team-count');
 const teamCountBadge = document.querySelector('#team-count-badge');
-const teamForm = document.querySelector('#team-form');
 const teamSlots = document.querySelector('#team-slots');
 const teamSummary = document.querySelector('#team-summary');
 const openTeamButton = document.querySelector('#open-team');
@@ -107,8 +106,6 @@ export function renderTeam() {
   document.querySelectorAll('.card').forEach((card) => {
     card.classList.toggle('card-in-team', isInTeam(Number(card.dataset.id)));
   });
-
-  teamForm.querySelector('button').disabled = team.length === 0;
 
   const members = team.map((id) => getPokemonById(id)).filter(Boolean);
   const slots = Array.from({ length: TEAM_MAX }, (_, index) => {
@@ -210,11 +207,6 @@ export function setupTeam() {
   });
 
   teamBackButton.addEventListener('click', () => showView('list'));
-
-  teamForm.addEventListener('submit', (event) => {
-    event.preventDefault();
-    renderTeam();
-  });
 
   renderTeam();
 }
