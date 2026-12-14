@@ -7,13 +7,47 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header>
+  <header class="top">
     <h1>Pokédex</h1>
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Rechercher un Pokémon" aria-label="Rechercher un Pokémon">
+      <button id="sort" type="button" aria-label="Trier par nom">#</button>
+    </div>
     <p id="error" class="error" role="alert"></p>
   </header>
 
   <main>
-    <ul id="pokedex" class="grid"></ul>
+    <section id="view-list">
+      <p id="list-status" class="status"></p>
+      <ul id="pokemon-list" class="grid"></ul>
+    </section>
+
+    <section id="view-detail" data-type="normal" hidden>
+      <div class="detail-nav">
+        <button id="detail-back" type="button">← Liste</button>
+        <button id="detail-prev" type="button">‹ Précédent</button>
+        <button id="detail-next" type="button">Suivant ›</button>
+      </div>
+
+      <article class="detail-card">
+        <p id="detail-number" class="detail-number"></p>
+        <h2 id="detail-name"></h2>
+        <img id="detail-image" alt="">
+        <ul id="detail-types" class="types"></ul>
+
+        <dl class="facts">
+          <dt>Taille</dt>
+          <dd id="detail-height"></dd>
+          <dt>Poids</dt>
+          <dd id="detail-weight"></dd>
+          <dt>Capacités</dt>
+          <dd id="detail-abilities"></dd>
+        </dl>
+
+        <p id="detail-description" class="description"></p>
+        <ul id="detail-stats" class="stats"></ul>
+      </article>
+    </section>
   </main>
 
   <script type="module" src="main.js"></script>

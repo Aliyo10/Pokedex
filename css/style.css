@@ -1,3 +1,7 @@
+[hidden] {
+  display: none !important;
+}
+
 body {
   font-family: system-ui, sans-serif;
   margin: 0;
@@ -6,8 +10,38 @@ body {
   color: #222;
 }
 
-header {
+.top {
   text-align: center;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.toolbar input {
+  width: min(320px, 70vw);
+  padding: 0.5rem;
+  border: 1px solid #bbb;
+  border-radius: 8px;
+}
+
+.toolbar button,
+.detail-nav button {
+  padding: 0.5rem 0.9rem;
+  border: none;
+  border-radius: 8px;
+  background: #3b4cca;
+  color: #fff;
+  cursor: pointer;
+}
+
+.toolbar button:disabled,
+.detail-nav button:disabled {
+  background: #aaa;
+  cursor: default;
 }
 
 .error {
@@ -15,39 +49,168 @@ header {
   font-weight: bold;
 }
 
+.status {
+  text-align: center;
+  color: #555;
+}
+
+/* Liste */
 .grid {
   list-style: none;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 1rem;
 }
 
 .card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.75rem;
+  border: none;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+}
+
+.card-number {
+  color: #888;
+  font-size: 0.85rem;
+}
+
+.card-image {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+}
+
+.card-name {
+  font-weight: bold;
+}
+
+/* Fiche */
+.detail-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+#view-detail {
+  --accent: #a8a878;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  border-radius: 16px;
+  background: var(--accent);
+}
+
+.detail-card {
   background: #fff;
   border-radius: 12px;
   padding: 1rem;
   text-align: center;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
 
-.card img {
-  width: 120px;
-  height: 120px;
+.detail-number {
+  color: #888;
+  margin: 0;
+}
+
+#detail-image {
+  width: 220px;
+  height: 220px;
   object-fit: contain;
 }
 
-.card__number {
-  color: #888;
-  font-size: 0.9rem;
+.types,
+.stats {
+  list-style: none;
+  padding: 0;
 }
 
-.card__name {
-  font-size: 1.1rem;
-  margin: 0.25rem 0;
+.types {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
 }
 
-.card__types {
+.type-pill {
+  padding: 0.2rem 0.8rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: bold;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 1rem;
+  text-align: left;
+  margin: 1rem auto;
+  max-width: 320px;
+}
+
+.facts dt {
+  font-weight: bold;
+}
+
+.facts dd {
   margin: 0;
-  color: #555;
+  white-space: pre-line;
 }
+
+.description {
+  text-align: left;
+  font-style: italic;
+}
+
+.stat-row {
+  display: grid;
+  grid-template-columns: 90px 40px 1fr;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.3rem 0;
+  text-align: left;
+}
+
+.stat-bar {
+  height: 10px;
+  background: #e4e4e4;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.stat-fill {
+  height: 100%;
+  background: var(--accent);
+}
+
+/* Couleurs de la fiche selon le type principal */
+#view-detail[data-type="grass"] { --accent: #78c850; }
+#view-detail[data-type="fire"] { --accent: #f08030; }
+#view-detail[data-type="water"] { --accent: #6890f0; }
+#view-detail[data-type="electric"] { --accent: #f8d030; }
+#view-detail[data-type="poison"] { --accent: #a040a0; }
+#view-detail[data-type="bug"] { --accent: #a8b820; }
+#view-detail[data-type="normal"] { --accent: #a8a878; }
+#view-detail[data-type="flying"] { --accent: #a890f0; }
+#view-detail[data-type="ground"] { --accent: #e0c068; }
+#view-detail[data-type="psychic"] { --accent: #f85888; }
+#view-detail[data-type="ice"] { --accent: #98d8d8; }
+#view-detail[data-type="rock"] { --accent: #b8a038; }
+#view-detail[data-type="ghost"] { --accent: #705898; }
+#view-detail[data-type="dragon"] { --accent: #7038f8; }
+#view-detail[data-type="dark"] { --accent: #705848; }
+#view-detail[data-type="steel"] { --accent: #b8b8d0; }
+#view-detail[data-type="fairy"] { --accent: #ee99ac; }
+#view-detail[data-type="fighting"] { --accent: #c03028; }
