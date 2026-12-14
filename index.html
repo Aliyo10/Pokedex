@@ -12,6 +12,7 @@
     <div class="toolbar">
       <input id="search" type="search" placeholder="Rechercher un Pokémon" aria-label="Rechercher un Pokémon">
       <button id="sort" type="button" aria-label="Trier par nom">#</button>
+      <button id="open-team" type="button">Mon équipe (<span id="team-count-badge">0</span>/6)</button>
     </div>
     <p id="error" class="error" role="alert"></p>
   </header>
@@ -34,6 +35,8 @@
         <h2 id="detail-name"></h2>
         <img id="detail-image" alt="">
         <ul id="detail-types" class="types"></ul>
+        <button id="team-toggle" type="button">Ajouter à l'équipe</button>
+        <p id="detail-message" class="detail-message" role="status" hidden></p>
 
         <dl class="facts">
           <dt>Taille</dt>
@@ -46,6 +49,23 @@
 
         <p id="detail-description" class="description"></p>
         <ul id="detail-stats" class="stats"></ul>
+      </article>
+    </section>
+
+    <section id="view-team" hidden>
+      <div class="detail-nav">
+        <button id="team-back" type="button">← Liste</button>
+      </div>
+
+      <article class="team-card">
+        <h2>Mon équipe</h2>
+        <p>Votre équipe : <span id="team-count">0</span>/6</p>
+        <ul id="team-slots" class="slots"></ul>
+        <div id="team-summary" class="team-summary"></div>
+
+        <form id="team-form">
+          <button type="submit">Enregistrer l'équipe</button>
+        </form>
       </article>
     </section>
   </main>

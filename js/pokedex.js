@@ -1,17 +1,16 @@
-// Affichage de la liste, recherche, tri et fiche détaillée.
-// L'état (critères, Pokémon, Pokémon affiché) vit dans ce module et n'est
-// modifié que par les fonctions exportées (pas de variables globales).
+// Liste des Pokémon, recherche, tri et fiche détaillée.
+import { getAllPokemons, getPokemonById, setCurrentPokemon, getCurrentPokemon } from './store.js';
+import { createElementWith, createTypePill, createStatRow } from './components.js';
+import { isInTeam, updateTeamButton } from './team.js';
+import { showView } from './navigation.js';
 
 const criteria = { query: '', sort: 'number' };
-let allPokemons = [];
-let currentPokemon = null;
 
-const listView = document.querySelector('#view-list');
-const detailView = document.querySelector('#view-detail');
 const listElement = document.querySelector('#pokemon-list');
 const listStatus = document.querySelector('#list-status');
 const searchInput = document.querySelector('#search');
 const sortButton = document.querySelector('#sort');
+const detailView = document.querySelector('#view-detail');
 const detailBack = document.querySelector('#detail-back');
 const detailPrev = document.querySelector('#detail-prev');
 const detailNext = document.querySelector('#detail-next');
@@ -30,19 +29,7 @@ export function normalize(text) {
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
 
-export function setPokemons(pokemons) {
-  allPokemons = pokemons;
-}
-
-// Petit utilitaire : crée un élément avec une classe et un texte.
-function createElementWith(tagName, className, text) {
-  const element = document.createElement(tagName);
-  element.className = className;
-  element.textContent = text;
-  return element;
-}
-
-// --- Création des éléments ------------------------------------------------
+// --- Création des cartes ----------------------------------------------------
 
 export function createCard(pokemon) {
   const number = createElementWith('span', 'card-number', `#${pokemon.number}`);
@@ -61,34 +48,13 @@ export function createCard(pokemon) {
   button.type = 'button';
   button.dataset.id = pokemon.id;
   button.append(number, image, name);
+  if (isInTeam(pokemon.id)) {
+    button.classList.add('card-in-team');
+  }
 
   const item = document.createElement('li');
   item.append(button);
   return item;
-}
-
-export function createTypePill(type) {
-  return createElementWith('li', 'type-pill', type.label);
-}
-
-export function createStatRow(stat) {
-  const row = document.createElement('li');
-  row.className = 'stat-row';
-
-  const bar = document.createElement('div');
-  bar.className = 'stat-bar';
-  const fill = document.createElement('div');
-  fill.className = 'stat-fill';
-  // 255 est la valeur maximale d'une statistique.
-  fill.style.width = `${Math.min((stat.value / 255) * 100, 100)}%`;
-  bar.append(fill);
-
-  row.append(
-    createElementWith('span', 'stat-label', stat.label),
-    createElementWith('span', 'stat-value', String(stat.value)),
-    bar,
-  );
-  return row;
 }
 
 // --- Liste ----------------------------------------------------------------
@@ -104,8 +70,8 @@ export function renderList(pokemons) {
 export function getVisiblePokemons() {
   const query = normalize(criteria.query);
 
-  // filter renvoie déjà un nouveau tableau : allPokemons n'est pas modifié par le tri.
-  const visible = allPokemons.filter((pokemon) => normalize(pokemon.name).includes(query));
+  // filter renvoie déjà un nouveau tableau : le tri ne modifie pas la liste de référence.
+  const visible = getAllPokemons().filter((pokemon) => normalize(pokemon.name).includes(query));
 
   if (criteria.sort === 'name') {
     visible.sort((a, b) => a.name.localeCompare(b.name, 'fr'));
@@ -120,21 +86,15 @@ export function refreshList() {
   renderList(getVisiblePokemons());
 }
 
-export function showView(name) {
-  listView.hidden = name !== 'list';
-  detailView.hidden = name !== 'detail';
-  window.scrollTo(0, 0);
-}
-
 // --- Fiche détaillée -------------------------------------------------------
 
 export function showDetail(id) {
-  const pokemon = allPokemons.find((item) => item.id === id);
+  const pokemon = getPokemonById(id);
   if (!pokemon) {
     return;
   }
 
-  currentPokemon = pokemon;
+  setCurrentPokemon(pokemon);
   detailView.dataset.type = pokemon.types[0].key;
 
   detailName.textContent = pokemon.name;
@@ -150,8 +110,9 @@ export function showDetail(id) {
   detailStats.replaceChildren(...pokemon.stats.map((stat) => createStatRow(stat)));
 
   detailPrev.disabled = pokemon.id === 1;
-  detailNext.disabled = pokemon.id === allPokemons.length;
+  detailNext.disabled = pokemon.id === getAllPokemons().length;
 
+  updateTeamButton(pokemon);
   showView('detail');
 }
 
@@ -185,6 +146,6 @@ export function setupList() {
   });
 
   detailBack.addEventListener('click', () => showView('list'));
-  detailPrev.addEventListener('click', () => showDetail(currentPokemon.id - 1));
-  detailNext.addEventListener('click', () => showDetail(currentPokemon.id + 1));
+  detailPrev.addEventListener('click', () => showDetail(getCurrentPokemon().id - 1));
+  detailNext.addEventListener('click', () => showDetail(getCurrentPokemon().id + 1));
 }

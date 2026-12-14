@@ -30,7 +30,7 @@ export async function loadPokedex() {
   const typesList = await fetchJson('types.json');
   const abilitiesList = await fetchJson('abilities.json');
 
-  return rawPokemons.map((rawPokemon) => toPokemon(rawPokemon, typesList, abilitiesList));
+  return rawPokemons.map((rawPokemon) => createPokemonFromRawData(rawPokemon, typesList, abilitiesList));
 }
 
 // --- Petites fonctions de transformation ----------------------------------
@@ -100,7 +100,7 @@ export function getStats(rawStats) {
 // --- Assemblage ------------------------------------------------------------
 
 // Assemble un Pokémon propre à partir des données brutes et des listes de référence.
-export function toPokemon(rawPokemon, typesList, abilitiesList) {
+export function createPokemonFromRawData(rawPokemon, typesList, abilitiesList) {
   return {
     id: rawPokemon.id,
     number: formatNumber(rawPokemon.id),

@@ -1,11 +1,14 @@
-// Point d'entrée : charge les données puis branche l'interface.
+// Point d'entrée : charge les données puis branche les écrans.
 import { loadPokedex } from './js/data.js';
-import { setPokemons, setupList, refreshList } from './js/pokedex.js';
+import { setPokemons } from './js/store.js';
+import { setupList, refreshList } from './js/pokedex.js';
+import { setupTeam } from './js/team.js';
 
 const errorBox = document.querySelector('#error');
 
 async function main() {
   setupList();
+  setupTeam();
 
   try {
     setPokemons(await loadPokedex());
