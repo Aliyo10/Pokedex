@@ -5,8 +5,33 @@ import { showView } from './navigation.js';
 
 const TEAM_MAX = 6;
 
+const TEAM_STORAGE_KEY = 'pokedex-team';
+
 // L'équipe est un tableau d'identifiants. Elle n'est modifiée que par addToTeam et removeFromTeam.
-let team = [];
+let team = loadSavedTeam();
+
+// Relit l'équipe sauvegardée ; en cas de donnée invalide, repart d'une équipe vide.
+function loadSavedTeam() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(TEAM_STORAGE_KEY));
+    if (!Array.isArray(saved)) {
+      return [];
+    }
+    const validIds = saved.filter((id) => Number.isInteger(id));
+    return [...new Set(validIds)].slice(0, TEAM_MAX);
+  } catch {
+    return [];
+  }
+}
+
+// Sauvegarde l'équipe. Si le stockage est indisponible (navigation privée, quota), l'équipe reste en mémoire.
+function saveTeam() {
+  try {
+    localStorage.setItem(TEAM_STORAGE_KEY, JSON.stringify(team));
+  } catch {
+    // Rien à faire : l'équipe fonctionne toujours pour la session en cours.
+  }
+}
 
 const teamToggle = document.querySelector('#team-toggle');
 const detailMessage = document.querySelector('#detail-message');
@@ -74,6 +99,8 @@ export function updateTeamButton(pokemon) {
 // --- Affichage : appelé après chaque changement de `team` --------------------
 
 export function renderTeam() {
+  saveTeam();
+
   teamCount.textContent = team.length;
   teamCountBadge.textContent = team.length;
 
