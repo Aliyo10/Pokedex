@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Tests — Pokédex</title>
+  <style>
+    body { font-family: system-ui, sans-serif; padding: 1rem; }
+    .ok { color: green; }
+    .ko { color: #c00; }
+  </style>
+</head>
+<body>
+  <h1>Tests de js/data.js</h1>
+  <ul id="results"></ul>
+
+  <script type="module">
+    import {
+      formatNumber, getFrenchName, getImage, formatHeight, formatWeight,
+      getDescription, getTypes, getAbilities, getStats, createPokemonFromRawData,
+      loadPokedex,
+    } from './js/data.js';
+
+    const results = document.querySelector('#results');
+
+    function check(label, actual, expected) {
+      const passed = JSON.stringify(actual) === JSON.stringify(expected);
+      const li = document.createElement('li');
+      li.className = passed ? 'ok' : 'ko';
+      li.textContent = passed
+        ? `OK — ${label}`
+        : `KO — ${label} : attendu ${JSON.stringify(expected)}, reçu ${JSON.stringify(actual)}`;
+      results.append(li);
+    }
+
+    // Fixtures tirées du format réel des données.
+    const names = [
+      { language: 'fr', name: 'Carapuce' },
+      { language: 'en', name: 'Squirtle' },
+    ];
+    const sprites = {
+      other: { 'official-artwork': { front_default: 'https://example.test/7.png' } },
+    };
+    const typesList = [
+      { name: 'water', names: { fr: 'Eau', en: 'Water' } },
+      { name: 'poison', names: { fr: 'Poison', en: 'Poison' } },
+    ];
+    const abilitiesList = [
+      { name: 'torrent', names: { fr: 'Torrent', en: 'Torrent' } },
+    ];
+    const rawStats = [
+      { base_stat: 44, stat: 'hp' },
+      { base_stat: 65, stat: 'special-attack' },
+    ];
+    const flavorTexts = [
+      { flavor_text: 'Texte anglais.', language: 'en' },
+      { flavor_text: 'Premier texte.\fsuite', language: 'fr' },
+      { flavor_text: 'Dernier texte\nsur\nplusieurs lignes.', language: 'fr' },
+    ];
+    const rawPokemon = {
+      id: 7,
+      names,
+      height: 5,
+      weight: 90,
+      types: [{ slot: 1, type: 'water' }],
+      abilities: [{ ability: 'torrent', is_hidden: false }],
+      flavor_text_entries: flavorTexts,
+      sprites,
+      stats: rawStats,
+    };
+
+    // ★
+    check('formatNumber(7)', formatNumber(7), '007');
+    check('getFrenchName', getFrenchName(names), 'Carapuce');
+    check('getImage', getImage(sprites), 'https://example.test/7.png');
+
+    // ★★
+    check('formatHeight(5)', formatHeight(5), '0,5 m');
+    check('formatWeight(90)', formatWeight(90), '9,0 kg');
+    check('getDescription (dernier texte FR, espaces normalisés)',
+      getDescription(flavorTexts), 'Dernier texte sur plusieurs lignes.');
+    check('getTypes', getTypes([{ slot: 1, type: 'water' }], typesList),
+      [{ key: 'water', label: 'Eau' }]);
+    check('getAbilities', getAbilities(rawPokemon.abilities, abilitiesList), ['Torrent']);
+    check('getStats', getStats(rawStats), [
+      { key: 'hp', label: 'PV', value: 44 },
+      { key: 'special-attack', label: 'ATQ SPÉ', value: 65 },
+    ]);
+    check('createPokemonFromRawData', createPokemonFromRawData(rawPokemon, typesList, abilitiesList), {
+      id: 7,
+      number: '007',
+      name: 'Carapuce',
+      types: [{ key: 'water', label: 'Eau' }],
+      height: '0,5 m',
+      weight: '9,0 kg',
+      abilities: ['Torrent'],
+      description: 'Dernier texte sur plusieurs lignes.',
+      image: 'https://example.test/7.png',
+      stats: [
+        { key: 'hp', label: 'PV', value: 44 },
+        { key: 'special-attack', label: 'ATQ SPÉ', value: 65 },
+      ],
+    });
+
+    // ★★★ (nécessite le réseau)
+    try {
+      const pokedex = await loadPokedex();
+      check('loadPokedex renvoie 151 Pokémon', pokedex.length, 151);
+    } catch (error) {
+      const li = document.createElement('li');
+      li.className = 'ko';
+      li.textContent = `KO — loadPokedex : ${error.message}`;
+      results.append(li);
+    }
+  </script>
+</body>
+</html>
