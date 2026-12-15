@@ -1,12 +1,9 @@
 <?php
-// Étape 4 : le catalogue est généré par PHP.
+// Étape 5 : le catalogue lit les Pokémon dans la base.
 
-$pokemons = [
-    ['id' => 1, 'name' => 'Bulbizarre', 'type' => 'Plante'],
-    ['id' => 4, 'name' => 'Salamèche', 'type' => 'Feu'],
-    ['id' => 7, 'name' => 'Carapuce', 'type' => 'Eau'],
-    ['id' => 25, 'name' => 'Pikachu', 'type' => 'Électrik'],
-];
+require __DIR__ . '/src/db.php';
+require __DIR__ . '/src/pokemon.php';
+$pokemons = findAllPokemons(getDb());
 
 $pageTitle = 'Catalogue';
 require __DIR__ . '/partials/header.php';
@@ -18,10 +15,10 @@ require __DIR__ . '/partials/header.php';
   <?php foreach ($pokemons as $pokemon): ?>
     <li>
       <div class="card">
-        <span class="card-number">#<?= str_pad((string) $pokemon['id'], 3, '0', STR_PAD_LEFT) ?></span>
+        <span class="card-number">#<?= htmlspecialchars($pokemon['number']) ?></span>
         <img
           class="card-image"
-          src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/<?= $pokemon['id'] ?>.png"
+          src="<?= htmlspecialchars($pokemon['image']) ?>"
           alt=""
           width="72"
           height="72"
