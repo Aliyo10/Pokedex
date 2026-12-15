@@ -62,6 +62,13 @@
         <p>Votre équipe : <span id="team-count">0</span>/6</p>
         <ul id="team-slots" class="slots"></ul>
         <div id="team-summary" class="team-summary"></div>
+
+        <form id="save-team-form" method="post" action="save-team.php" class="save-team">
+          <label for="team-name">Nom de l'équipe</label>
+          <input id="team-name" name="name" type="text" maxlength="40" required>
+          <button id="save-team" type="submit" disabled>Enregistrer l'équipe</button>
+        </form>
+        <p><a href="my-teams.php">Voir mes équipes enregistrées</a></p>
       </article>
     </section>
   </main>

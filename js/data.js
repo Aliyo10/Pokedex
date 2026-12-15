@@ -25,12 +25,15 @@ export async function fetchJson(fileName) {
   return await response.json();
 }
 
+// Les 151 Pokémon viennent de la base, déjà propres : api/pokemons.php (étape 5).
 export async function loadPokedex() {
-  const rawPokemons = await fetchJson('pokemons.json');
-  const typesList = await fetchJson('types.json');
-  const abilitiesList = await fetchJson('abilities.json');
+  const response = await fetch('api/pokemons.php');
 
-  return rawPokemons.map((rawPokemon) => createPokemonFromRawData(rawPokemon, typesList, abilitiesList));
+  if (!response.ok) {
+    throw new Error(`Échec du chargement des Pokémon (HTTP ${response.status})`);
+  }
+
+  return await response.json();
 }
 
 // --- Petites fonctions de transformation ----------------------------------

@@ -1,39 +1,42 @@
-// Mon équipe : règles (sans DOM) puis affichage qui dérive toujours de `team`.
+// Mon équipe : l'équipe est gardée par le serveur (session PHP, api/team.php).
+// `team` est une copie locale des identifiants, mise à jour après chaque réponse du serveur.
 import { getPokemonById, getCurrentPokemon } from './store.js';
 import { createElementWith, createTypePill } from './components.js';
 import { showView } from './navigation.js';
 
 const TEAM_MAX = 6;
 
-const TEAM_STORAGE_KEY = 'pokedex-team';
+const TEAM_API_URL = 'api/team.php';
 
-// L'équipe est un tableau d'identifiants. Elle n'est modifiée que par addToTeam et removeFromTeam.
-let team = loadSavedTeam();
+// Liste des identifiants de l'équipe, telle que le serveur la connaît.
+let team = [];
 
-// Relit l'équipe sauvegardée ; en cas de donnée invalide, repart d'une équipe vide.
-function loadSavedTeam() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(TEAM_STORAGE_KEY));
-    if (!Array.isArray(saved)) {
-      return [];
-    }
-    const validIds = saved.filter((id) => Number.isInteger(id));
-    return [...new Set(validIds)].slice(0, TEAM_MAX);
-  } catch {
-    return [];
+// Envoie une action (add ou remove) au serveur et met `team` à jour avec sa réponse.
+async function postTeamAction(action, id) {
+  const body = new FormData();
+  body.append('action', action);
+  body.append('id', id);
+
+  const response = await fetch(TEAM_API_URL, { method: 'POST', body });
+  const data = await response.json();
+  if (Array.isArray(data.team)) {
+    team = data.team;
   }
+  return data;
 }
 
-// Sauvegarde l'équipe. Si le stockage est indisponible (navigation privée, quota), l'équipe reste en mémoire.
-function saveTeam() {
-  try {
-    localStorage.setItem(TEAM_STORAGE_KEY, JSON.stringify(team));
-  } catch {
-    // Rien à faire : l'équipe fonctionne toujours pour la session en cours.
+// Relit l'équipe enregistrée dans la session du serveur.
+export async function loadTeam() {
+  const response = await fetch(TEAM_API_URL);
+  if (!response.ok) {
+    throw new Error(`Échec du chargement de l'équipe (HTTP ${response.status})`);
   }
+  const data = await response.json();
+  team = data.team;
 }
 
 const teamToggle = document.querySelector('#team-toggle');
+const saveTeamButton = document.querySelector('#save-team');
 const detailMessage = document.querySelector('#detail-message');
 const teamCount = document.querySelector('#team-count');
 const teamCountBadge = document.querySelector('#team-count-badge');
@@ -48,22 +51,14 @@ export function isInTeam(id) {
   return team.includes(id);
 }
 
-export function removeFromTeam(id) {
-  team = team.filter((memberId) => memberId !== id);
+// Le serveur fait les vérifications (existence, doublon, limite) et renvoie { ok, message }.
+export async function removeFromTeam(id) {
+  await postTeamAction('remove', id);
 }
 
-// Renvoie { ok, message }. Les refus sont testés d'abord, l'ajout est en dernier.
-export function addToTeam(pokemon) {
-  if (isInTeam(pokemon.id)) {
-    return { ok: false, message: `${pokemon.name} est déjà dans votre équipe.` };
-  }
-
-  if (team.length >= TEAM_MAX) {
-    return { ok: false, message: teamFullMessage() };
-  }
-
-  team.push(pokemon.id);
-  return { ok: true, message: `${pokemon.name} rejoint votre équipe !` };
+export async function addToTeam(pokemon) {
+  const data = await postTeamAction('add', pokemon.id);
+  return { ok: data.ok === true, message: data.message };
 }
 
 function teamFullMessage() {
@@ -98,10 +93,9 @@ export function updateTeamButton(pokemon) {
 // --- Affichage : appelé après chaque changement de `team` --------------------
 
 export function renderTeam() {
-  saveTeam();
-
   teamCount.textContent = team.length;
   teamCountBadge.textContent = team.length;
+  saveTeamButton.disabled = team.length === 0;
 
   document.querySelectorAll('.card').forEach((card) => {
     card.classList.toggle('card-in-team', isInTeam(Number(card.dataset.id)));
@@ -174,17 +168,17 @@ function renderSummary(members) {
 // --- Écouteurs --------------------------------------------------------------
 
 export function setupTeam() {
-  teamToggle.addEventListener('click', () => {
+  teamToggle.addEventListener('click', async () => {
     const pokemon = getCurrentPokemon();
 
     if (isInTeam(pokemon.id)) {
-      removeFromTeam(pokemon.id);
+      await removeFromTeam(pokemon.id);
       renderTeam();
       updateTeamButton(pokemon);
       return;
     }
 
-    const result = addToTeam(pokemon);
+    const result = await addToTeam(pokemon);
     renderTeam();
     updateTeamButton(pokemon);
     // Après updateTeamButton, qui vide le message.
@@ -192,12 +186,12 @@ export function setupTeam() {
   });
 
   // Un seul écouteur pour les six boutons × (délégation).
-  teamSlots.addEventListener('click', (event) => {
+  teamSlots.addEventListener('click', async (event) => {
     const removeButton = event.target.closest('.slot-remove');
     if (!removeButton) {
       return;
     }
-    removeFromTeam(Number(removeButton.dataset.id));
+    await removeFromTeam(Number(removeButton.dataset.id));
     renderTeam();
   });
 
