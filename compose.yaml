@@ -1,0 +1,31 @@
+# Steps 8 and 9: the containers of the Pokédex, described once.
+# Levels: ★ easy, ★★ medium. Instructions: step 8 and step 9 pages, section given in each TODO.
+
+services:
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_ROOT_PASSWORD: pokedex
+    ports:
+      - "3307:3306"
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./database:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 20
+
+  app:
+    build: .
+    ports:
+      - "8080:80"
+    environment:
+      DB_HOST: db
+      DB_PASSWORD: pokedex
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:
