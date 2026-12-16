@@ -18,6 +18,7 @@ services:
 
   app:
     build: .
+    image: zarakiita/pokedex:1.0
     ports:
       - "8080:80"
     environment:
